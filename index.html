@@ -678,6 +678,7 @@ function delVariant(k,j){G[k].v.splice(j,1);Object.values(orders).forEach(o=>{if
  as.v=0;fs_.v=0;saveG()}
 let site={name:"Moonsky Market",logo:""};try{const x=JSON.parse(localStorage.getItem("nova_site")||"null");if(x)site=Object.assign(site,x)}catch(e){}
 const saveSite=()=>{try{localStorage.setItem("nova_site",JSON.stringify(site))}catch(e){toast("Penyimpanan penuh, logo tidak tersimpan")}pushSetting("site",{name:site.name,logo:site.logo})};
+const typing=()=>{const a=document.activeElement,v=document.getElementById("view");return !!(a&&v&&v.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))};
 const mkKey=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function ensureKeys(){G.forEach(g=>{g.id=g.id||"p"+mkKey();g.v.forEach(w=>{w[5]=w[5]||"v"+mkKey()})})}
 function toCatalog(){ensureKeys();return{p:G.map(g=>({id:g.id,n:g.n,cat:g.cat,ic:g.ic,col:g.col,d:g.d||"",a:g.a||[],img:g.img||"",no:g.no?1:0,v:g.v.map(w=>({k:w[5],n:w[0],p:w[1],d:w[3]||""}))})),f:flash.filter(f=>G[f.gi]&&G[f.gi].v[f.vi]).map(f=>({id:String(f.id),vk:G[f.gi].v[f.vi][5],price:f.price,quota:f.quota,end:f.end,stop:f.stop?1:0}))}}
@@ -690,7 +691,7 @@ async function pullStock(){if(!SB)return;try{const r=await Promise.all([SB.from(
  const sm={},fm={};(r[0].data||[]).forEach(x=>sm[x.vkey]=x.stock);(r[1].data||[]).forEach(x=>fm[x.fid]=x.sold);let ch=false;
  G.forEach(g=>g.v.forEach(w=>{if(!w[5])return;const n=sm[w[5]]||0;if(w[2]!==n){w[2]=n;ch=true}}));
  flash.forEach(f=>{const n=fm[String(f.id)]||0;if(f.sold!==n){f.sold=n;ch=true}});
- const ae=document.activeElement;if(ch&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}catch(e){}}
+ if(ch&&!typing())render()}catch(e){}}
 let _push=true;
 async function pushSetting(k,v){if(!_push||!SB||!ME||!ME.is_admin)return;const{error}=await SB.from("settings").upsert({key:k,value:v});if(error)toast("Gagal menyimpan ke server: "+error.message)}
 async function pullSettings(){if(!SB)return;try{const{data}=await SB.from("settings").select("key,value");if(!data)return;_push=false;let catRow=null;
@@ -821,7 +822,7 @@ loadMe().then(ok=>ok&&render()).catch(()=>{});
 pullSettings();
 setInterval(()=>{if(document.visibilityState=="visible")pullSettings()},120000);
 setInterval(()=>{if(document.visibilityState=="visible")pullStock()},30000);
-setInterval(async()=>{if(document.visibilityState!="visible"||!ME)return;await syncUsers();await syncOrders();const ae=document.activeElement;if(ME.is_admin&&tab=="admin"&&(as.t=="user"||as.t=="order")&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()},20000);
+setInterval(async()=>{if(document.visibilityState!="visible"||!ME)return;await syncUsers();await syncOrders();if(ME.is_admin&&tab=="admin"&&(as.t=="user"||as.t=="order")&&!typing())render()},20000);
 setInterval(()=>{if(!catLoaded||!ME||!ME.is_admin)return;const c=JSON.stringify(toCatalog());if(c===_cs)return;_cs=c;pushSetting("catalog",JSON.parse(c))},2500);
 </script>
 </body>
