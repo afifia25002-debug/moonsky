@@ -678,6 +678,10 @@ function delVariant(k,j){G[k].v.splice(j,1);Object.values(orders).forEach(o=>{if
  as.v=0;fs_.v=0;saveG()}
 let site={name:"Moonsky Market",logo:""};try{const x=JSON.parse(localStorage.getItem("nova_site")||"null");if(x)site=Object.assign(site,x)}catch(e){}
 const saveSite=()=>{try{localStorage.setItem("nova_site",JSON.stringify(site))}catch(e){toast("Penyimpanan penuh, logo tidak tersimpan")}pushSetting("site",{name:site.name,logo:site.logo})};
+const APP_VER="2.3";let _dbgErr={};
+function dbg(){if(!ME||!ME.is_admin)return;let d=document.getElementById("dbg");if(!d){d=document.createElement("div");d.id="dbg";d.style.cssText="position:fixed;left:10px;right:10px;bottom:96px;z-index:99999;background:#000d;color:#fff;font:12px/1.5 monospace;padding:10px 12px;border-radius:12px;white-space:pre-wrap";d.onclick=()=>d.remove();document.body.appendChild(d)}
+ const nk=G.reduce((a,g)=>a+g.v.filter(w=>w[5]).length,0),nv=G.reduce((a,g)=>a+g.v.length,0);
+ d.textContent="Web v"+APP_VER+" (ketuk untuk tutup)\nKatalog di server: "+((_lastCat||_dbgErr.pushed)?"ADA":"BELUM")+"\nVarian berkunci: "+nk+"/"+nv+"\nMuat pengaturan: "+(_dbgErr.set||"ok")+"\nMuat stok: "+(_dbgErr.st||"ok")+"\nKirim katalog: "+(_dbgErr.push||"ok")}
 const typing=()=>{const a=document.activeElement,v=document.getElementById("view");return !!(a&&v&&v.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))};
 const mkKey=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function ensureKeys(){G.forEach(g=>{g.id=g.id||"p"+mkKey();g.v.forEach(w=>{w[5]=w[5]||"v"+mkKey()})})}
@@ -688,13 +692,13 @@ function applyCatalog(c){const ng=c.p.map(p=>{const g={id:p.id,n:p.n,cat:p.cat,i
  if(pg!=null&&!G[pg])pg=null;as.g=0;as.v=0;fs_.g=0;fs_.v=0}
 function handleCatalog(row){catLoaded=true;if(!row||!Array.isArray(row.p)||!row.p.length)return;if(ME&&ME.is_admin&&catApplied)return;catApplied=true;const str=JSON.stringify(row);if(str===_lastCat)return;_lastCat=str;applyCatalog(row);_cs=JSON.stringify(toCatalog());pullStock().then(()=>render())}
 async function pullStock(){if(!SB)return;try{const r=await Promise.all([SB.from("variant_stock").select("vkey,stock"),SB.from("flash_sold").select("fid,sold")]);
- const sm={},fm={};(r[0].data||[]).forEach(x=>sm[x.vkey]=x.stock);(r[1].data||[]).forEach(x=>fm[x.fid]=x.sold);let ch=false;
+ _dbgErr.st=(r[0].error||r[1].error||{}).message||"";const sm={},fm={};(r[0].data||[]).forEach(x=>sm[x.vkey]=x.stock);(r[1].data||[]).forEach(x=>fm[x.fid]=x.sold);let ch=false;
  G.forEach(g=>g.v.forEach(w=>{if(!w[5])return;const n=sm[w[5]]||0;if(w[2]!==n){w[2]=n;ch=true}}));
  flash.forEach(f=>{const n=fm[String(f.id)]||0;if(f.sold!==n){f.sold=n;ch=true}});
  if(ch&&!typing())render()}catch(e){}}
 let _push=true;
-async function pushSetting(k,v){if(!_push||!SB||!ME||!ME.is_admin)return;const{error}=await SB.from("settings").upsert({key:k,value:v});if(error)toast("Gagal menyimpan ke server: "+error.message)}
-async function pullSettings(){if(!SB)return;try{const{data}=await SB.from("settings").select("key,value");if(!data)return;_push=false;let catRow=null;
+async function pushSetting(k,v){if(!_push||!SB||!ME||!ME.is_admin)return;const{error}=await SB.from("settings").upsert({key:k,value:v});if(k=="catalog"){_dbgErr.push=error?error.message:"";if(!error)_dbgErr.pushed=1;dbg()}if(error)toast("Gagal menyimpan ke server: "+error.message)}
+async function pullSettings(){if(!SB)return;try{const{data,error:se}=await SB.from("settings").select("key,value");_dbgErr.set=se?se.message:"";if(!data)return dbg();_push=false;let catRow=null;
  for(const r of data){const v=r.value;
   if(r.key=="site"&&v&&typeof v=="object"){site=Object.assign(site,{name:String(v.name||site.name),logo:String(v.logo||"")});applySite();try{localStorage.setItem("nova_site",JSON.stringify(site))}catch(e){}}
   else if(r.key=="theme"&&v&&(v.id===null||Number.isInteger(v.id))&&(!themeSel||themeSel.t!==v.t)){themeSel={id:v.id,t:+v.t};applyTheme(v.id);try{localStorage.setItem("nova_theme",JSON.stringify(themeSel))}catch(e){}}
@@ -794,7 +798,7 @@ async function syncUsers(){const{data}=await SB.from("profiles").select("id,user
 async function loadMe(){if(!SB)return false;const{data:{session}}=await SB.auth.getSession();if(!session){ME=null;user=null;return false}
  const{data:p}=await SB.from("profiles").select("id,username,is_admin,blocked").eq("id",session.user.id).single();
  if(!p||p.blocked){await SB.auth.signOut();ME=null;user=null;toast(p?"Akun ini diblokir. Hubungi admin.":"Profil tidak ditemukan");return false}
- ME=p;user=p.username;$("#loginBtn").textContent=user.slice(0,8);await syncUsers();await syncOrders();return true}
+ ME=p;user=p.username;$("#loginBtn").textContent=user.slice(0,8);await syncUsers();await syncOrders();setTimeout(dbg,6000);return true}
 function login(){let mode="in",a=Math.ceil(Math.random()*20),b=Math.ceil(Math.random()*9);
  const draw=()=>{open_(`<button class="close" id="x" aria-label="Tutup">✕</button><h3>${mode=="in"?"Masuk ke akun":"Buat akun baru"}</h3>
  <div class="tabs"><button class="${mode=="in"?"on":""}" data-m="in">Masuk</button><button class="${mode=="up"?"on":""}" data-m="up">Daftar</button></div>
