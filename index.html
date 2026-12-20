@@ -291,6 +291,13 @@ nav button.on .e{transform:translateY(-2px) scale(1.12)}
 @keyframes ptrBurst{0%{opacity:1;box-shadow:0 -22px 0 var(--ok),19px -11px 0 var(--ac2),19px 11px 0 var(--ok),0 22px 0 var(--ac2),-19px 11px 0 var(--ok),-19px -11px 0 var(--ac2);transform:scale(.3)}100%{opacity:0;box-shadow:0 -30px 0 var(--ok),26px -15px 0 var(--ac2),26px 15px 0 var(--ok),0 30px 0 var(--ac2),-26px 15px 0 var(--ok),-26px -15px 0 var(--ac2);transform:scale(1)}}
 main.shifting>*{transform:translateY(var(--ptr-y,0px))}main.shifting.snap>*{transition:transform .4s cubic-bezier(.2,.9,.3,1)}
 @media (prefers-reduced-motion:reduce){#ptr *,#ptr{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+.ct{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);margin-top:8px;text-align:left;width:100%;text-decoration:none;color:inherit}
+.ct:active{transform:scale(.98)}
+.ct .ci{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none;color:#fff}
+.ct b{display:block;font:700 14.5px/1.2 'Bricolage Grotesque'}
+.ct small{display:block;color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+.ct .go{margin-left:auto;color:var(--mu);font-size:18px}
 </style>
 </head>
 <body>
@@ -405,7 +412,7 @@ function render(){
   v.innerHTML=`<h2 class="big" style="margin-top:8px">Papan Sultan</h2><p class="muted" style="margin-bottom:14px">Pembeli paling aktif bulan ini.</p>`+t.map((x,i)=>`<div class="box row"><div class="rank ${i?"":"r1"}">${i+1}</div><b style="flex:1">${x[0]}</b><span class="price" style="margin:0">${x[1]} order</span></div>`).join("")}
  if(tab=="rev"){const r=[["Pembeli terverifikasi","Editor Video Pro","Akun langsung masuk, garansinya beneran dibantu."],["Pembeli #3849","Film Premium 3 Bln","Prosesnya cepat, bayar QRIS langsung jadi."],["Pembeli #2186","Streaming Anime 1 Thn","Harga paling murah yang saya temukan."]];
   v.innerHTML=`<h2 class="big" style="margin-top:8px">Ulasan pelanggan</h2><p class="muted" style="margin-bottom:14px">Testimoni dari pembeli yang sudah bertransaksi.</p><button class="cta" style="margin-bottom:14px" onclick="toast('Login dulu untuk menulis ulasan')">Tulis ulasan</button>`+r.map(x=>`<div class="box"><div class="row"><b style="flex:1">${x[0]}</b><span class="stars">★★★★★</span></div><div style="color:var(--ac);font-size:13px;margin:4px 0">${x[1]}</div><p class="muted">${x[2]}</p></div>`).join("")}
- if(tab=="akun"){v.innerHTML=user?`<div class="box" style="margin-top:8px"><div class="row"><div class="logo">${user[0].toUpperCase()}</div><div><b class="disp" style="font-size:18px">${user}</b><div class="muted">${uemail||"Email belum diisi"}</div></div></div></div>${walletBar()}${isAdm()?"":`<div class="box"><b class="disp">Riwayat saldo</b>${lgHtml(user,15)}</div>`}${user.toLowerCase()=="admin"?`<button class="cta" id="adm" style="margin-bottom:10px">Buka admin panel</button>`:""}<button class="cta" id="out">Keluar</button>`:`<div class="box" style="text-align:center;margin-top:8px"><div style="font-size:44px">👤</div><h2 class="big">Belum masuk</h2><p class="muted" style="margin-bottom:14px">Masuk untuk memakai saldo, melihat riwayat, dan menyambungkan Telegram.</p><button class="cta" id="lg">Masuk atau daftar</button></div>`;
+ if(tab=="akun"){v.innerHTML=user?`<div class="box" style="margin-top:8px"><div class="row"><div class="logo">${user[0].toUpperCase()}</div><div><b class="disp" style="font-size:18px">${user}</b><div class="muted">${uemail||"Email belum diisi"}</div></div></div></div>${walletBar()}${contactBox()}${isAdm()?"":`<div class="box"><b class="disp">Riwayat saldo</b>${lgHtml(user,15)}</div>`}${user.toLowerCase()=="admin"?`<button class="cta" id="adm" style="margin-bottom:10px">Buka admin panel</button>`:""}<button class="cta" id="out">Keluar</button>`:`<div class="box" style="text-align:center;margin-top:8px"><div style="font-size:44px">👤</div><h2 class="big">Belum masuk</h2><p class="muted" style="margin-bottom:14px">Masuk untuk memakai saldo, melihat riwayat, dan menyambungkan Telegram.</p><button class="cta" id="lg">Masuk atau daftar</button></div>${contactBox()}`;
   $("#walTop")&&($("#walTop").onclick=topupSheet);$("#adm")&&($("#adm").onclick=()=>{tab="admin";render()});$("#out")&&($("#out").onclick=()=>{const x=users.find(k=>k.u==user);x&&(x.on=0);SB&&SB.auth.signOut();ME=null;users=[];ledger=[];orders={};chats={};claims={};Object.keys(_seen).forEach(k=>delete _seen[k]);user=null;uemail="";$("#loginBtn").textContent="Masuk";render()});$("#lg")&&($("#lg").onclick=login)}
 }
 let orders={};
@@ -679,14 +686,14 @@ function adminTema(c){const cur=themeSel?themeSel.id:null;
  $("#tcp").onclick=()=>copyTxt(body());
  $("#tdl").onclick=async()=>{const data=body();try{const dl=window.claude&&await window.claude.use("downloads");if(dl){await dl.save({filename:"theme.json",data});return}}catch(e){}
   try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="theme.json";document.body.appendChild(a);a.click();a.remove()}catch(e){copyTxt(data)}}}
-const TABS=[["dash","Ringkasan"],["chat","Chat"],["flash","Flash sale"],["stok","Stok"],["prod","Produk"],["order","Pesanan"],["klaim","Klaim"],["user","Pengguna"],["banner","Banner"],["frame","Bingkai"],["tema","Tema"],["site","Toko"]];
+const TABS=[["dash","Ringkasan"],["chat","Chat"],["flash","Flash sale"],["stok","Stok"],["prod","Produk"],["order","Pesanan"],["klaim","Klaim"],["user","Pengguna"],["banner","Banner"],["frame","Bingkai"],["tema","Tema"],["site","Toko"],["kontak","Kontak"]];
 function adminPage(v){
  const oc=v.querySelector(".chips"),sl=oc?oc.scrollLeft:-1;
  v.innerHTML=`<button class="pill" id="bk" style="margin:4px 0 12px">Kembali</button><h2 class="big">Admin panel</h2><div class="chips">${TABS.map(t=>`<button class="chip ${as.t==t[0]?"on":""}" data-t="${t[0]}">${t[1]}${t[0]=="chat"&&unread()?` (${unread()})`:""}${t[0]=="klaim"&&nCl()?` (${nCl()})`:""}</button>`).join("")}</div><div id="ap"></div>`;
  {const ch=v.querySelector(".chips");if(ch){if(sl>=0)ch.scrollLeft=sl;else{const on=ch.querySelector(".chip.on");if(on)ch.scrollLeft=on.offsetLeft-(ch.clientWidth-on.offsetWidth)/2}}}
  $("#bk").onclick=()=>{tab="akun";render()};
  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{as.t=c.dataset.t;render()});
- ({dash:adminDash,chat:adminChat,flash:adminFlash,prod:adminProd,stok:adminStok,order:adminOrder,klaim:adminKlaim,user:adminUser,banner:adminBanner,frame:adminFrame,tema:adminTema,site:adminSite})[as.t]($("#ap"))}
+ ({dash:adminDash,chat:adminChat,flash:adminFlash,prod:adminProd,stok:adminStok,order:adminOrder,klaim:adminKlaim,user:adminUser,banner:adminBanner,frame:adminFrame,tema:adminTema,site:adminSite,kontak:adminKontak})[as.t]($("#ap"))}
 function adminDash(c){const paid=Object.values(orders).filter(o=>o.status=="paid"&&!o.topup),
  sold=G.map((g,i)=>paid.filter(o=>o.gi==i).reduce((a,o)=>a+o.n,0)),
  rev=paid.reduce((a,o)=>a+o.total,0),on=users.filter(x=>x.on).length,
@@ -753,9 +760,27 @@ async function pullSettings(){if(!SB)return;try{const{data:meta,error:se}=await 
  _push=false;let catRow=null,hasCat=meta.some(r=>r.key=="catalog"),bn=false;
  for(const r of data){const v=r.value;
   if(r.key=="site"&&v&&typeof v=="object"){site=Object.assign(site,{name:String(v.name||site.name),logo:String(v.logo||"")});applySite();try{localStorage.setItem("nova_site",JSON.stringify(site))}catch(e){}}
+  else if(r.key=="contacts"&&v&&typeof v=="object"&&!Array.isArray(v)){contacts=v;if(v.wa&&!WA)WA=String(v.wa).replace(/[^0-9]/g,"");try{localStorage.setItem("nova_contacts",JSON.stringify(v))}catch(e){}if(tab=="akun"&&!typing())render()}
   else if(r.key=="theme"&&v&&(v.id===null||Number.isInteger(v.id))&&(!themeSel||themeSel.t!==v.t)){themeSel={id:v.id,t:+v.t};applyTheme(v.id);try{localStorage.setItem("nova_theme",JSON.stringify(themeSel))}catch(e){}}
   else if(r.key=="frame"&&Number.isInteger(v)&&FR[v]&&v!==frame)setFrame(v);else if(r.key=="catalog")catRow=v;else if(r.key=="banners"&&Array.isArray(v)){banners=v;_bs=JSON.stringify(v);bn=true}else if(r.key=="bnsec"&&[3,4,5,8].includes(v)){bnSec=v;_bsec=v}}
  if(!hasCat)handleCatalog(null);else if(catRow)handleCatalog(catRow);meta.forEach(r=>_setV[r.key]=r.updated_at);if(bn&&!typing())render()}catch(e){}finally{_push=true}}
+
+/* KONTAK & KOMUNITAS: tampil di halaman Akun. Diatur owner di Admin > Kontak, disinkronkan lewat tabel settings (key "contacts") */
+const CT=[["wa","💬","Owner / Admin WhatsApp","628123456789","#25d366","num"],["ch","📢","Channel WhatsApp","https://whatsapp.com/channel/...","#1fa855","url"],["grp","👥","Grup WhatsApp","https://chat.whatsapp.com/...","#128c7e","url"],["tt","🎵","TikTok","@username atau link","#111","tt"],["ig","📸","Instagram","@username atau link","#d62976","ig"],["tg","✈️","Telegram","@username atau link","#229ed9","tg"],["yt","▶️","YouTube","link channel","#ff0033","url"]];
+let contacts={};try{const x=JSON.parse(localStorage.getItem("nova_contacts")||"null");if(x&&typeof x=="object")contacts=x}catch(e){}
+if(contacts.wa&&!WA)WA=String(contacts.wa);
+function cUrl(k,v){v=String(v||"").trim();if(!v)return"";const t=CT.find(x=>x[0]==k)[5];
+ if(t=="num"){const n=v.replace(/[^0-9]/g,"");return n?"https://wa.me/"+(n[0]=="0"?"62"+n.slice(1):n):""}
+ if(/^https?:\/\//i.test(v))return v;
+ const h=v.replace(/^@/,"").replace(/[^\w.\-]/g,"");if(!h)return"";
+ if(t=="tt")return"https://www.tiktok.com/@"+h;if(t=="ig")return"https://instagram.com/"+h;if(t=="tg")return"https://t.me/"+h;
+ return"https://"+v.replace(/^\/+/,"")}
+function cShow(k,v){v=String(v||"").trim();if(k=="wa"){const n=v.replace(/[^0-9]/g,"");return n?"+"+(n[0]=="0"?"62"+n.slice(1):n):""}return v.replace(/^https?:\/\/(www\.)?/i,"")}
+function contactBox(){const l=CT.filter(x=>cUrl(x[0],contacts[x[0]]));if(!l.length&&!(contacts.note||"").trim())return"";
+ return `<div class="box"><b class="disp">Hubungi &amp; komunitas</b>${contacts.note?`<p class="muted" style="font-size:13px;margin-top:4px;white-space:pre-line">${esc(contacts.note)}</p>`:""}${l.map(x=>`<a class="ct" href="${esc(cUrl(x[0],contacts[x[0]]))}" target="_blank" rel="noopener noreferrer"><span class="ci" style="background:${x[4]}">${x[1]}</span><span style="min-width:0"><b>${x[2]}</b><small>${esc(cShow(x[0],contacts[x[0]]))}</small></span><span class="go">›</span></a>`).join("")}</div>`}
+const saveContacts=()=>{try{localStorage.setItem("nova_contacts",JSON.stringify(contacts))}catch(e){}pushSetting("contacts",contacts);if(contacts.wa)WA=String(contacts.wa).replace(/[^0-9]/g,"")};
+function adminKontak(c){c.innerHTML=`<div class="box"><b class="disp">Kontak &amp; komunitas</b><p class="muted" style="font-size:12.5px;margin:6px 0 4px">Tampil di halaman Akun untuk semua pembeli. Kolom yang kosong tidak ditampilkan.</p>${CT.map(x=>`<label style="display:block;margin-top:8px">${x[1]} ${x[2]}</label><input class="field" data-k="${x[0]}" value="${esc(String(contacts[x[0]]||""))}" placeholder="${x[3]}" maxlength="200" ${x[0]=="wa"?'inputmode="tel"':'inputmode="url"'} autocapitalize="off" autocomplete="off" style="margin-bottom:0">`).join("")}<label style="display:block;margin-top:14px">Catatan (opsional)</label><textarea class="field" id="kn" rows="3" maxlength="300" style="height:auto;padding:12px;resize:vertical" placeholder="Contoh: Jam balas 09.00 - 22.00 WIB">${esc(contacts.note||"")}</textarea><p class="muted" style="font-size:12.5px">Nomor WhatsApp dipakai juga untuk tombol Chat owner. Untuk TikTok, Instagram, dan Telegram cukup isi @username.</p></div>`;
+ c.oninput=e=>{const t=e.target;if(t.dataset.k)contacts[t.dataset.k]=t.value.trim();else if(t.id=="kn")contacts.note=t.value;else return;saveContacts()}}
 function applySite(){const l=$("#siteLogo");if(site.logo&&site.logo.startsWith("data:image/")){l.className="logo img";l.innerHTML=`<img src="${site.logo}" alt="Logo toko">`}else{l.className="logo";l.textContent=(site.name||"M")[0].toUpperCase()}$("#siteName").textContent=site.name;document.title=site.name+" | Akun Premium & Produk Digital"}
 function adminSite(c){c.innerHTML=`<div class="box"><b class="disp">Identitas toko</b><label style="display:block;margin-top:10px">Nama toko</label><input class="field" id="sn" value="${esc(site.name)}" maxlength="30"><label>Logo toko</label><div class="row" style="margin-bottom:10px"><div class="logo ${site.logo?"img":""}" style="flex:none">${site.logo?`<img src="${site.logo}" alt="">`:esc((site.name||"M")[0].toUpperCase())}</div><label class="sm up">Unggah logo<input type="file" accept="image/*" id="sf" hidden></label>${site.logo?`<button class="sm" id="sr">Hapus logo</button>`:""}</div><p class="muted" style="font-size:12.5px">Logo tampil di pojok kiri atas. Gambar persegi paling bagus.</p></div>`;
  $("#sn").oninput=e=>{site.name=e.target.value.trim()||"Moonsky Market";saveSite();applySite()};
