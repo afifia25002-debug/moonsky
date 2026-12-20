@@ -263,7 +263,7 @@ nav button.on .e{transform:translateY(-2px) scale(1.12)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ---- tarik untuk menyegarkan ---- */
-#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:7px;transform:translate(-50%,-90px);opacity:0;--p:0}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:7px;transform:translate(-50%,-90px);opacity:0;--p:0}
 #ptr:not(.drag){transition:transform .42s cubic-bezier(.2,.9,.3,1),opacity .3s}
 .ptr-orb{width:48px;height:48px;border-radius:50%;position:relative;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 26px #0007,0 0 0 1px var(--line),0 0 calc(10px + 22px*var(--p)) color-mix(in srgb,var(--ac) calc(18% + 40%*var(--p)),transparent);transform:scale(calc(.62 + .38*var(--p)))}
 #ptr.ready .ptr-orb{animation:ptrPop .5s cubic-bezier(.2,1.4,.4,1) both}
@@ -289,6 +289,7 @@ nav button.on .e{transform:translateY(-2px) scale(1.12)}
 @keyframes ptrPop{0%{transform:scale(.95)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
 @keyframes ptrDraw{to{stroke-dashoffset:0}}
 @keyframes ptrBurst{0%{opacity:1;box-shadow:0 -22px 0 var(--ok),19px -11px 0 var(--ac2),19px 11px 0 var(--ok),0 22px 0 var(--ac2),-19px 11px 0 var(--ok),-19px -11px 0 var(--ac2);transform:scale(.3)}100%{opacity:0;box-shadow:0 -30px 0 var(--ok),26px -15px 0 var(--ac2),26px 15px 0 var(--ok),0 30px 0 var(--ac2),-26px 15px 0 var(--ok),-26px -15px 0 var(--ac2);transform:scale(1)}}
+main.shifting>*{transform:translateY(var(--ptr-y,0px))}main.shifting.snap>*{transition:transform .4s cubic-bezier(.2,.9,.3,1)}
 @media (prefers-reduced-motion:reduce){#ptr *,#ptr{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -726,7 +727,7 @@ function delVariant(k,j){G[k].v.splice(j,1);Object.values(orders).forEach(o=>{if
  as.v=0;fs_.v=0;saveG()}
 let site={name:"Moonsky Market",logo:""};try{const x=JSON.parse(localStorage.getItem("nova_site")||"null");if(x)site=Object.assign(site,x)}catch(e){}
 const saveSite=()=>{try{localStorage.setItem("nova_site",JSON.stringify(site))}catch(e){toast("Penyimpanan penuh, logo tidak tersimpan")}pushSetting("site",{name:site.name,logo:site.logo})};
-const APP_VER="3.1";let _dbgErr={};
+const APP_VER="3.2";let _dbgErr={};
 function dbg(){if(!ME||!ME.is_admin)return;let d=document.getElementById("dbg");if(!d){d=document.createElement("div");d.id="dbg";d.style.cssText="position:fixed;left:10px;right:10px;bottom:96px;z-index:99999;background:#000d;color:#fff;font:12px/1.5 monospace;padding:10px 12px;border-radius:12px;white-space:pre-wrap";d.onclick=()=>d.remove();document.body.appendChild(d)}
  const nk=G.reduce((a,g)=>a+g.v.filter(w=>w[5]).length,0),nv=G.reduce((a,g)=>a+g.v.length,0);
  d.textContent="Web v"+APP_VER+" (ketuk untuk tutup)\nKatalog di server: "+((_lastCat||_dbgErr.pushed)?"ADA":"BELUM")+"\nVarian berkunci: "+nk+"/"+nv+"\nMuat pengaturan: "+(_dbgErr.set||"ok")+"\nMuat stok: "+(_dbgErr.st||"ok")+"\nKirim katalog: "+(_dbgErr.push||"ok")+"\nTandai baca: "+(_dbgErr.rd||"ok")}
@@ -879,10 +880,12 @@ setInterval(()=>{if(document.visibilityState=="visible")pullSettings()},120000);
 setInterval(()=>{if(document.visibilityState=="visible")pullStock()},30000);
 setInterval(async()=>{if(document.visibilityState!="visible"||!ME)return;await syncUsers();await syncOrders();await syncClaims();if(ME.is_admin&&tab=="admin"&&(as.t=="user"||as.t=="order"||as.t=="klaim")&&!typing())render()},20000);
 async function refreshAll(){_setV={};try{await pullSettings();await pullStock();if(ME){await syncUsers();await syncOrders();await syncClaims();await syncChats()}}catch(e){}if(!typing())render()}
-(function(){const m=$("#view"),p=$("#ptr"),tx=$("#ptrTxt");let y0=0,x0=0,dy=0,st=0,busy=false,rdy=false;const READY=64,MAXP=120;
+(function(){const m=$("#view"),p=$("#ptr"),tx=$("#ptrTxt");let y0=0,x0=0,dy=0,st=0,busy=false,rdy=false;const READY=64,MAXP=90,SH=84;
  const sheet=()=>$("#bg").classList.contains("show");
- const pose=(d,p01)=>{p.style.transform=`translate(-50%,${d-50}px)`;p.style.opacity=Math.min(1,d/28);p.style.setProperty("--p",p01);m.style.transform=d?`translateY(${d*.55}px)`:""};
- const reset=()=>{p.classList.remove("drag","ready","load","done");p.style.transform="";p.style.opacity="";p.style.removeProperty("--p");m.style.transition="transform .4s cubic-bezier(.2,.9,.3,1)";m.style.transform="";setTimeout(()=>{m.style.transition="";busy=false},420)};
+ /* isi halaman digeser lewat anak-anaknya (bukan wadahnya) supaya terpotong di atas bar menu, tidak menimpanya */
+ const shift=(px,snap)=>{m.classList.add("shifting");m.classList.toggle("snap",!!snap);m.style.setProperty("--ptr-y",px+"px")};
+ const pose=(d,p01)=>{const sh=d*SH/READY;p.style.transform=`translate(-50%,${sh-SH+2}px)`;p.style.opacity=Math.min(1,d/28);p.style.setProperty("--p",p01);shift(sh,false)};
+ const reset=()=>{p.classList.remove("drag","ready","load","done");p.style.transform="";p.style.opacity="";p.style.removeProperty("--p");shift(0,true);setTimeout(()=>{m.classList.remove("shifting","snap");m.style.removeProperty("--ptr-y");busy=false},430)};
  m.addEventListener("touchstart",e=>{if(busy||sheet()||m.scrollTop>1||e.touches.length!=1){st=0;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;st=1;rdy=false},{passive:true});
  m.addEventListener("touchmove",e=>{if(!st)return;const t=e.touches[0],ay=t.clientY-y0,ax=t.clientX-x0;
   if(st==1){if(Math.abs(ax)>Math.abs(ay)+6||ay<-8){st=0;return}if(ay<10)return;if(m.scrollTop>1){st=0;return}st=2;p.classList.add("drag");p.classList.remove("done","load")}
@@ -891,7 +894,7 @@ async function refreshAll(){_setV={};try{await pullSettings();await pullStock();
   if(e.cancelable)e.preventDefault()},{passive:false});
  const end=async()=>{if(st!=2){st=0;return}st=0;p.classList.remove("drag");
   if(dy<READY){reset();return}
-  busy=true;p.classList.remove("ready");p.classList.add("load");tx.textContent="Menyegarkan...";p.style.setProperty("--p",1);p.style.opacity=1;p.style.transform="translate(-50%,6px)";m.style.transition="transform .3s";m.style.transform="translateY(36px)";
+  busy=true;p.classList.remove("ready");p.classList.add("load");tx.textContent="Menyegarkan...";p.style.setProperty("--p",1);p.style.opacity=1;p.style.transform="translate(-50%,2px)";shift(SH,true);
   const t0=Date.now();await refreshAll();const w=900-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));
   p.classList.remove("load");p.classList.add("done");tx.textContent="Diperbarui";setTimeout(reset,850)};
  m.addEventListener("touchend",end);m.addEventListener("touchcancel",()=>{if(st==2){st=0;reset()}})})();
