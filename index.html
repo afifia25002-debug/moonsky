@@ -162,7 +162,15 @@ main{overscroll-behavior-y:contain}
 .hrow{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);margin-top:8px}
 .hrow small{display:block;color:var(--mu);font-size:12px}
 .s-paid{color:var(--ok)!important}.s-pending{color:var(--gold)!important}.s-expired{color:var(--warn)!important}.s-done{color:var(--ok)!important}.s-failed{color:var(--warn)!important}
-.svc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 4px}.svc button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--tx);font:700 12px Figtree,sans-serif;transition:transform .15s}.svc button:active{transform:scale(.95)}.svc button i{font-style:normal;font-size:23px;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 35%,transparent),color-mix(in srgb,var(--ac2) 30%,transparent));border:1px solid var(--line)}
+.svc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:18px 0 8px}
+.svc button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 2px;background:none;border:0;color:var(--tx);font:700 12px/1.25 Figtree,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent;animation:svcIn .5s cubic-bezier(.2,.9,.3,1) both}
+.svc button:nth-child(2){animation-delay:.06s}.svc button:nth-child(3){animation-delay:.12s}.svc button:nth-child(4){animation-delay:.18s}
+.svc .svi{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:var(--ac);background:radial-gradient(circle at 30% 22%,color-mix(in srgb,var(--ac) 34%,var(--card)),color-mix(in srgb,var(--ac2) 14%,var(--card)));border:1px solid color-mix(in srgb,var(--ac) 38%,var(--line));box-shadow:0 10px 22px -10px color-mix(in srgb,var(--ac) 70%,transparent);transition:transform .2s cubic-bezier(.2,1.3,.4,1),box-shadow .2s}
+.svc .svi svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.svc .svi svg .b{stroke:var(--ac2)}
+.svc button:active .svi{transform:scale(.88);box-shadow:0 4px 10px -6px color-mix(in srgb,var(--ac) 70%,transparent)}
+@keyframes svcIn{from{opacity:0;transform:translateY(12px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.svc button{animation:none}}
 .acct{background:var(--bg2);border:1px dashed var(--ok);border-radius:12px;padding:10px;margin-top:8px;font-family:monospace;font-size:13px;word-break:break-all;text-align:left}
 .vr.out{opacity:.55}
 .vr small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
@@ -262,6 +270,41 @@ nav button.on .e{transform:translateY(-2px) scale(1.12)}
 .p::before,.p::after{content:"";position:absolute;left:-7px;right:-7px;height:15px;border-radius:9px;background:var(--ac);top:-8px;z-index:1}
 .p::after{top:auto;bottom:-8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---- halaman bayar QRIS satu layar ---- */
+body.qf-open{overflow:hidden}
+#qfull{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;color:var(--tx);background:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%),var(--bg);padding:calc(env(safe-area-inset-top,0px) + 10px) 18px calc(env(safe-area-inset-bottom,0px) + 14px);animation:qfIn .38s cubic-bezier(.2,.9,.3,1) both;overflow-y:auto}
+#qfull.out{animation:qfOut .25s ease both}
+@keyframes qfIn{from{opacity:0;transform:translateY(28px)}}@keyframes qfOut{to{opacity:0;transform:translateY(20px)}}
+.qf-top{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:16px;min-height:44px}
+.qf-close{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:999px;padding:9px 16px;font:700 13px Figtree,sans-serif}
+.qf-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px;text-align:center;padding:4px 0}
+.qf-lab{font-size:13px;color:var(--mu)}
+.qf-amt{background:none;border:0;color:var(--tx);font:800 clamp(30px,9vw,40px)/1.1 "Space Grotesk",Figtree,sans-serif;display:flex;align-items:center;gap:8px}
+.qf-amt small{font:700 11px Figtree,sans-serif;color:var(--ac2);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.qf-chip{font-size:12.5px;color:var(--mu);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.qf-card{background:#fff;border-radius:26px;padding:14px 14px 10px;width:min(78vw,44vh,360px);box-shadow:0 24px 50px -20px #000a,0 0 0 1px #ffffff22,0 0 42px -8px color-mix(in srgb,var(--ac) 55%,transparent)}
+.qf-card svg{display:block;width:100%;height:auto}
+.qf-bar{height:5px;border-radius:9px;background:#e7e5ef;margin-top:10px;overflow:hidden}.qf-bar i{display:block;height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,var(--ac),var(--ac2));transform-origin:left;transition:transform 1s linear}
+.qf-time{font-size:14px;color:var(--mu)}.qf-time b{color:var(--tx);font:800 19px "Space Grotesk",Figtree,sans-serif;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.qf-time.low b{color:var(--warn)}
+.qf-st{font-size:14px;font-weight:700;min-height:22px}
+.qf-st .d::after{content:"";animation:qfDots 1.4s steps(4) infinite}
+@keyframes qfDots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
+.qf-steps{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:12.5px;color:var(--mu);text-align:left;counter-reset:s}
+.qf-steps li{counter-increment:s;display:flex;gap:9px;align-items:center}.qf-steps li::before{content:counter(s);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ac) 28%,var(--card));color:var(--tx);font:800 11px Figtree,sans-serif}
+.qf-ok{display:none;flex-direction:column;align-items:center;gap:12px}
+#qfull.paid .qf-wait{display:none}#qfull.paid .qf-ok{display:flex}
+#qfull.paid .qf-body{justify-content:center}
+.qf-ok .ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 18%,transparent);border:2px solid var(--ok);animation:qfPop .5s cubic-bezier(.2,1.4,.4,1) both}
+.qf-ok svg{width:58px;height:58px;fill:none;stroke:var(--ok);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:qfDraw .45s .25s ease forwards}
+@keyframes qfPop{from{transform:scale(.4);opacity:0}}@keyframes qfDraw{to{stroke-dashoffset:0}}
+.qf-ok h2{margin:0;font:800 22px "Space Grotesk",Figtree,sans-serif}.qf-ok p{margin:0;color:var(--mu);font-size:14px}
+.qf-exp{display:none;flex-direction:column;align-items:center;gap:10px}
+#qfull.late .qf-card,#qfull.late .qf-time,#qfull.late .qf-steps,#qfull.late .qf-st{display:none}#qfull.late .qf-exp{display:flex}
+.qf-exp .cta{margin:0;width:min(80vw,320px)}
+@media (max-height:640px){.qf-steps{display:none}}
+@media (prefers-reduced-motion:reduce){#qfull,.qf-ok .ring,.qf-bar i{animation:none;transition:none}}
 
 /* ---- tarik untuk menyegarkan ---- */
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:7px;transform:translate(-50%,-90px);opacity:0;--p:0}
@@ -488,11 +531,16 @@ function copyTxt(t){const ok=()=>toast("Disalin");function fb(){try{const a=docu
  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
 const FN_NAME="quick-responder";
 let SVC=[],SVC_COST={};
-const SVC_CAT=[["pulsa","📱","Pulsa"],["data","📶","Paket Data"],["ewallet","💳","E-Wallet"],["game","🎮","Top Up Game"]];
+const SVC_CAT=[["ewallet","💳","E-Wallet"],["pulsa","📱","Pulsa"],["data","📶","Paket Data"],["game","🎮","Top Up Game"]];
+const SVC_ICON={
+ ewallet:'<svg viewBox="0 0 24 24"><path d="M5 8V6.8A2.8 2.8 0 0 1 7.8 4H18"/><rect x="3" y="8" width="18" height="12" rx="3.2"/><path class="b" d="M15.5 14h3"/><circle class="b" cx="15.5" cy="14" r=".6"/></svg>',
+ pulsa:'<svg viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="10.5" height="19" rx="2.6"/><path d="M9.6 18.6h2.4"/><circle class="b" cx="17" cy="14.5" r="4.4"/><path class="b" d="M17 12.6v3.8M15.1 14.5h3.8"/></svg>',
+ data:'<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M8.6 9.6a5 5 0 0 1 6.8 0"/><path class="b" d="M10 12.2a3 3 0 0 1 4 0"/><circle class="b" cx="12" cy="15" r=".8"/></svg>',
+ game:'<svg viewBox="0 0 24 24"><path d="M7.2 7.5h9.6a4.2 4.2 0 0 1 4.2 4.4l-.6 4.5a2.4 2.4 0 0 1-4.2 1.2L14.4 15.7H9.6l-1.8 1.9a2.4 2.4 0 0 1-4.2-1.2L3 11.9a4.2 4.2 0 0 1 4.2-4.4z"/><path d="M8 10.8v3M6.5 12.3h3"/><circle class="b" cx="15.4" cy="11.4" r=".9"/><circle class="b" cx="17.6" cy="13.4" r=".9"/></svg>'};
 async function loadServices(){if(!SB)return;const{data,error}=await SB.from("services").select("*").order("sort").order("name");if(error||!data)return;SVC=data;
  if(ME&&ME.is_admin){const c=await SB.from("service_costs").select("code,cost");SVC_COST={};(c.data||[]).forEach(r=>SVC_COST[r.code]=+r.cost)}}
 const svcInvoke=(action,id,extra)=>SB.functions.invoke(FN_NAME,{body:Object.assign({action,order_id:id},extra||{})}).then(r=>r.data).catch(()=>null);
-function svcTiles(){if(!SVC.some(x=>x.active))return"";return `<div class="svc">${SVC_CAT.map(c=>`<button data-sc="${c[0]}"><i>${c[1]}</i>${c[2]}</button>`).join("")}</div>`}
+function svcTiles(){return `<div class="svc">${SVC_CAT.map(c=>`<button data-sc="${c[0]}" aria-label="${c[2]}"><span class="svi">${SVC_ICON[c[0]]}</span>${c[2]}</button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(b)svcSheet(b.dataset.sc)});
 const svcSort=(a,b)=>(a.sort-b.sort)||(a.price-b.price);
 function svcSheet(cat,brand){const meta=SVC_CAT.find(x=>x[0]==cat),list=SVC.filter(x=>x.category==cat&&x.active);
@@ -839,7 +887,7 @@ function delVariant(k,j){G[k].v.splice(j,1);Object.values(orders).forEach(o=>{if
  as.v=0;fs_.v=0;saveG()}
 let site={name:"Moonsky Market",logo:""};try{const x=JSON.parse(localStorage.getItem("nova_site")||"null");if(x)site=Object.assign(site,x)}catch(e){}
 const saveSite=()=>{try{localStorage.setItem("nova_site",JSON.stringify(site))}catch(e){toast("Penyimpanan penuh, logo tidak tersimpan")}pushSetting("site",{name:site.name,logo:site.logo})};
-const APP_VER="4.0";let _dbgErr={};
+const APP_VER="4.1";let _dbgErr={};
 function dbg(){if(!ME||!ME.is_admin)return;let d=document.getElementById("dbg");if(!d){d=document.createElement("div");d.id="dbg";d.style.cssText="position:fixed;left:10px;right:10px;bottom:96px;z-index:99999;background:#000d;color:#fff;font:12px/1.5 monospace;padding:10px 12px;border-radius:12px;white-space:pre-wrap";d.onclick=()=>d.remove();document.body.appendChild(d)}
  const nk=G.reduce((a,g)=>a+g.v.filter(w=>w[5]).length,0),nv=G.reduce((a,g)=>a+g.v.length,0);
  d.textContent="Web v"+APP_VER+" (ketuk untuk tutup)\nKatalog di server: "+((_lastCat||_dbgErr.pushed)?"ADA":"BELUM")+"\nVarian berkunci: "+nk+"/"+nv+"\nMuat pengaturan: "+(_dbgErr.set||"ok")+"\nMuat stok: "+(_dbgErr.st||"ok")+"\nKirim katalog: "+(_dbgErr.push||"ok")+"\nTandai baca: "+(_dbgErr.rd||"ok")}
@@ -1017,12 +1065,33 @@ function topupSheet(){if(!user||isAdm())return login();let a=25000;
   document.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{a=+o.dataset.v;draw()});
   $("#ta").oninput=e=>{a=Math.round(+e.target.value)||0;$("#tgo").textContent="Lanjut bayar "+rp(a)};
   $("#tgo").onclick=()=>{if(a<10000||a>2000000)return toast("Nominal 10.000 sampai 2.000.000");startTopup(a)}};draw()}
-async function startTopup(a){const bt=$("#tgo");bt.disabled=true;
- const{data:t,error}=await SB.rpc("create_topup",{p_amount:a});if(error){bt.disabled=false;return toast(error.message)}
- const exp=new Date(t.expires_at).getTime();
- open_(`<button class="close" id="x" aria-label="Tutup">✕</button><h3>Bayar lewat QRIS</h3><p class="muted" style="margin:4px 0 10px">Scan lalu bayar <b>tepat ${rp(t.total)}</b>. Nominal harus persis agar saldo masuk otomatis.</p><div style="background:#fff;border-radius:16px;padding:10px;width:min(260px,100%);margin:0 auto">${qrSvgReal(qrisDyn(t.total))}</div><div style="text-align:center;margin-top:12px"><div class="price" style="margin:0">${rp(t.total)}</div><div class="muted" style="font-size:13px">Saldo masuk ${rp(t.base)} · Sisa waktu <b id="tcd"></b></div><div class="muted" style="font-size:12.5px;margin-top:6px" id="tst">Menunggu pembayaran...</div></div>`);
- let busy=false;const iv=setInterval(async()=>{if(!$("#tcd"))return clearInterval(iv);const l=exp-Date.now();$("#tcd").textContent=l>0?String(Math.floor(l/60000)).padStart(2,"0")+":"+String(Math.floor(l/1000)%60).padStart(2,"0"):"habis";
-  if(busy)return;busy=true;try{const{data:r}=await SB.from("topups").select("status").eq("id",t.id).single();if(r&&r.status=="paid"){clearInterval(iv);await syncUsers();close_();toast("Saldo bertambah "+rp(t.base));render()}}catch(e){}busy=false},3000)}
+/* hitung mundur tepat per detik (dihitung dari waktu kedaluwarsa, bukan dari ketukan timer) */
+function cdown(exp,fn){let stop=false;const tick=()=>{if(stop)return;const l=Math.max(0,exp-Date.now());fn(l);if(l>0)setTimeout(tick,(l%1000)||1000)};tick();return()=>{stop=true}}
+const mmss=l=>{const t=Math.ceil(l/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+function closeQF(){const e=$("#qfull");if(!e)return;e.classList.add("out");document.body.classList.remove("qf-open");setTimeout(()=>e.remove(),260)}
+async function startTopup(a){const bt=$("#tgo");if(bt)bt.disabled=true;
+ const{data:t,error}=await SB.rpc("create_topup",{p_amount:a});if(error){if(bt)bt.disabled=false;return toast(error.message)}
+ close_();const old=$("#qfull");if(old)old.remove();
+ const exp=new Date(t.expires_at).getTime(),total=Math.max(1,exp-Date.now()),code=t.total-t.base;
+ const d=document.createElement("div");d.id="qfull";
+ d.innerHTML=`<div class="qf-top"><button class="qf-close" id="qfx">✕ Tutup</button><span>Isi saldo</span><span style="width:78px"></span></div>
+  <div class="qf-body"><div class="qf-wait" style="display:contents">
+   <div><div class="qf-lab">Total bayar</div><button class="qf-amt" id="qfa" aria-label="Salin nominal">${rp(t.total)}<small>Salin</small></button></div>
+   <div class="qf-chip">Saldo masuk ${rp(t.base)} · kode unik ${rp(code)}</div>
+   <div class="qf-card">${qrSvgReal(qrisDyn(t.total))}<div class="qf-bar"><i id="qfb"></i></div></div>
+   <div class="qf-time" id="qft">Sisa waktu <b id="tcd">--:--</b></div>
+   <div class="qf-st" id="tst"><span class="d">Menunggu pembayaran</span></div>
+   <ol class="qf-steps"><li>Buka e-wallet atau m-banking, pilih scan QRIS</li><li>Scan QR ini dan bayar <b>&nbsp;tepat ${rp(t.total)}</b></li><li>Saldo masuk otomatis, halaman ini boleh ditutup</li></ol></div>
+   <div class="qf-ok"><div class="ring"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div><h2>Pembayaran diterima</h2><p>Saldo bertambah ${rp(t.base)}</p></div>
+   <div class="qf-exp"><h2 style="margin:0;font:800 20px Figtree,sans-serif">Waktu pembayaran habis</h2><p class="muted" style="margin:0;font-size:13px;max-width:290px">Kalau Anda sudah terlanjur membayar, saldo tetap masuk otomatis. Kalau belum, buat QR baru.</p><button class="cta" id="qfn">Buat QR baru</button></div>
+  </div>`;
+ document.body.appendChild(d);document.body.classList.add("qf-open");
+ $("#qfx").onclick=closeQF;$("#qfa").onclick=()=>{copyTxt(String(t.total))};$("#qfn").onclick=()=>{closeQF();topupSheet()};
+ const stop=cdown(exp,l=>{const e=$("#qfull");if(!e){return}$("#tcd").textContent=mmss(l);$("#qfb").style.transform="scaleX("+(l/total)+")";$("#qft").classList.toggle("low",l>0&&l<60000);if(l<=0&&!e.classList.contains("paid"))e.classList.add("late")});
+ let busy=false;const iv=setInterval(async()=>{const e=$("#qfull");if(!e){clearInterval(iv);return}if(busy)return;busy=true;
+  try{const{data:r}=await SB.from("topups").select("status").eq("id",t.id).single();
+   if(r&&r.status=="paid"){clearInterval(iv);stop();e.classList.remove("late");e.classList.add("paid");if(navigator.vibrate)try{navigator.vibrate([20,40,20])}catch(_){}
+    await syncUsers();render();setTimeout(closeQF,2200)}}catch(x){}busy=false},3000)}
 document.addEventListener("click",e=>{if(e.target.id=="walAdm"&&isAdm()){as.t="user";tab="admin";render()}});
 function walletBar(){const u=users.find(k=>k.u==user);
  return `<div class="gulungan"><div class="saldo"><div><small>Saldo akun</small><b>${u||isAdm()?rp(u&&u.bal||0):"Rp ----"}</b></div><button id="${isAdm()?"walAdm":u?"walTop":"walIn"}">${isAdm()?"Kelola saldo":u?"+ Isi saldo":"Masuk"}</button></div></div>`}
