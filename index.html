@@ -463,8 +463,8 @@ function render(){
   v.innerHTML=`<h2 class="big" style="margin-top:8px">Papan Sultan</h2><p class="muted" style="margin-bottom:14px">Pembeli paling aktif bulan ini.</p>`+t.map((x,i)=>`<div class="box row"><div class="rank ${i?"":"r1"}">${i+1}</div><b style="flex:1">${x[0]}</b><span class="price" style="margin:0">${x[1]} order</span></div>`).join("")}
  if(tab=="rev"){const r=[["Pembeli terverifikasi","Editor Video Pro","Akun langsung masuk, garansinya beneran dibantu."],["Pembeli #3849","Film Premium 3 Bln","Prosesnya cepat, bayar QRIS langsung jadi."],["Pembeli #2186","Streaming Anime 1 Thn","Harga paling murah yang saya temukan."]];
   v.innerHTML=`<h2 class="big" style="margin-top:8px">Ulasan pelanggan</h2><p class="muted" style="margin-bottom:14px">Testimoni dari pembeli yang sudah bertransaksi.</p><button class="cta" style="margin-bottom:14px" onclick="toast('Login dulu untuk menulis ulasan')">Tulis ulasan</button>`+r.map(x=>`<div class="box"><div class="row"><b style="flex:1">${x[0]}</b><span class="stars">★★★★★</span></div><div style="color:var(--ac);font-size:13px;margin:4px 0">${x[1]}</div><p class="muted">${x[2]}</p></div>`).join("")}
- if(tab=="akun"){v.innerHTML=user?`<div class="box" style="margin-top:8px"><div class="row"><div class="logo">${user[0].toUpperCase()}</div><div><b class="disp" style="font-size:18px">${user}</b><div class="muted">${uemail||"Email belum diisi"}</div></div></div></div>${walletBar()}${infoBtn()}${contactBox()}${isAdm()?"":`<div class="box"><b class="disp">Riwayat saldo</b>${lgHtml(user,15)}</div>`}${user.toLowerCase()=="admin"?`<button class="cta" id="adm" style="margin-bottom:10px">Buka admin panel</button>`:""}<button class="cta" id="out">Keluar</button>`:`<div class="box" style="text-align:center;margin-top:8px"><div style="font-size:44px">👤</div><h2 class="big">Belum masuk</h2><p class="muted" style="margin-bottom:14px">Masuk untuk memakai saldo, melihat riwayat, dan menyambungkan Telegram.</p><button class="cta" id="lg">Masuk atau daftar</button></div>${infoBtn()}${contactBox()}`;
-  $("#walTop")&&($("#walTop").onclick=topupSheet);$("#adm")&&($("#adm").onclick=()=>{tab="admin";render()});$("#out")&&($("#out").onclick=()=>{const x=users.find(k=>k.u==user);x&&(x.on=0);SB&&SB.auth.signOut();ME=null;users=[];ledger=[];orders={};chats={};claims={};SVC_COST={};if(typeof loadServices=="function")loadServices();Object.keys(_seen).forEach(k=>delete _seen[k]);user=null;uemail="";$("#loginBtn").textContent="Masuk";render()});$("#lg")&&($("#lg").onclick=login)}
+ if(tab=="akun"){v.innerHTML=user?`<div class="box" style="margin-top:8px"><div class="row"><div class="logo">${user[0].toUpperCase()}</div><div><b class="disp" style="font-size:18px">${user}</b><div class="muted">${uemail||"Email belum diisi"}</div></div></div></div>${walletBar()}${infoBtn()}${contactBox()}${isAdm()?"":`<div class="box"><b class="disp">Riwayat saldo</b>${lgHtml(user,15)}</div>`}${user.toLowerCase()=="admin"?`<button class="cta" id="adm" style="margin-bottom:10px">Buka admin panel</button>`:""}<button class="sm" id="cpw" style="width:100%;height:50px;border-radius:15px;font-size:15px;margin-bottom:10px">Ganti password</button><button class="cta" id="out">Keluar</button>`:`<div class="box" style="text-align:center;margin-top:8px"><div style="font-size:44px">👤</div><h2 class="big">Belum masuk</h2><p class="muted" style="margin-bottom:14px">Masuk untuk memakai saldo, melihat riwayat, dan menyambungkan Telegram.</p><button class="cta" id="lg">Masuk atau daftar</button></div>${infoBtn()}${contactBox()}`;
+  $("#walTop")&&($("#walTop").onclick=topupSheet);$("#adm")&&($("#adm").onclick=()=>{tab="admin";render()});$("#cpw")&&($("#cpw").onclick=changePw);$("#out")&&($("#out").onclick=()=>{const x=users.find(k=>k.u==user);x&&(x.on=0);SB&&SB.auth.signOut();ME=null;users=[];ledger=[];orders={};chats={};claims={};SVC_COST={};if(typeof loadServices=="function")loadServices();Object.keys(_seen).forEach(k=>delete _seen[k]);user=null;uemail="";$("#loginBtn").textContent="Masuk";render()});$("#lg")&&($("#lg").onclick=login)}
 }
 let orders={};
 Object.values(orders).forEach(o=>{if(o.status=="pending"&&o.exp<Date.now())o.status="expired"});
@@ -1146,6 +1146,28 @@ function login(){let mode="in",a=Math.ceil(Math.random()*20),b=Math.ceil(Math.ra
    if(!await loadMe()){bt.disabled=false;return}
    uemail=em;close_();toast(mode=="up"?"Akun dibuat, selamat datang":"Berhasil masuk");render()
   }catch(e){bt.disabled=false;const m=String(e.message||e);toast(/already|registered/i.test(m)?"Username sudah dipakai":/Invalid login/i.test(m)?"Username atau password salah":m)}}};draw()}
+function changePw(){if(!SB||!ME)return login();
+ open_(`<button class="close" id="x" aria-label="Tutup">✕</button><h3>Ganti password</h3><p class="muted" style="margin:6px 0 14px">Masukkan password lama, lalu password baru.</p>
+ <label for="pwOld">Password lama</label><input class="field" id="pwOld" type="password" autocomplete="current-password">
+ <label for="pwNew">Password baru</label><input class="field" id="pwNew" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+ <label for="pwRep">Ulangi password baru</label><input class="field" id="pwRep" type="password" autocomplete="new-password">
+ <label class="row" style="gap:8px;margin-bottom:14px"><input type="checkbox" id="pwShow"> Tampilkan password</label>
+ <button class="cta" id="pwGo">Simpan password</button>`);
+ const o=$("#pwOld"),n=$("#pwNew"),r=$("#pwRep"),bt=$("#pwGo");
+ $("#x").onclick=close_;
+ $("#pwShow").onchange=e=>[o,n,r].forEach(i=>i.type=e.target.checked?"text":"password");
+ bt.onclick=async()=>{const old=o.value,pw=n.value;
+  if(!old)return toast("Isi password lama");
+  if(pw.length<6)return toast("Password baru minimal 6 karakter");
+  if(pw!==r.value)return toast("Ulangan password tidak sama");
+  if(pw===old)return toast("Password baru harus beda dari yang lama");
+  bt.disabled=true;bt.textContent="Menyimpan...";
+  try{let x=await SB.auth.signInWithPassword({email:uname2mail(ME.username),password:old});if(x.error)throw x.error;
+   x=await SB.auth.updateUser({password:pw,current_password:old});if(x.error)throw x.error;
+   await SB.auth.signOut({scope:"others"});
+   close_();toast("Password berhasil diganti")
+  }catch(e){bt.disabled=false;bt.textContent="Simpan password";const m=String(e.message||e);
+   toast(/Invalid login/i.test(m)?"Password lama salah":/different from the old/i.test(m)?"Password baru harus beda dari yang lama":/weak|at least|should contain/i.test(m)?"Password terlalu lemah, buat yang lebih kuat":"Gagal ganti password: "+m)}}}
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2400)}
 $("#loginBtn").onclick=login;document.querySelector(".wa").onclick=openChat;
 initTheme();applySite();setFrame(frame);render();
