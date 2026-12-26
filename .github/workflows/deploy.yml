@@ -11,6 +11,6 @@ jobs:
       - run: |
           mkdir -p supabase/functions/quick-responder
           cp smp-callback.ts supabase/functions/quick-responder/index.ts
-          supabase functions deploy quick-responder --project-ref mhphrdqswsyuntzfjrlr --use-api --no-verify-jwt
+          supabase functions deploy quick-responder --project-ref mhphrdqswsyuntzfjrlr --use-api --no-verify-jwt --yes  
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
