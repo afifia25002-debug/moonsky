@@ -1,0 +1,16 @@
+name: Deploy fungsi SMP
+on: workflow_dispatch
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: |
+          mkdir -p supabase/functions/quick-responder
+          cp smp-callback.ts supabase/functions/quick-responder/index.ts
+          supabase functions deploy quick-responder --project-ref mhphrdqswsyuntzfjrlr --use-api --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
